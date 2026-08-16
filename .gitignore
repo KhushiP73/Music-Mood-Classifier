@@ -5,4 +5,5 @@ __pycache__/
 .env
 models/*.pkl
 models/*.joblib
+data/raw/
 .DS_Store

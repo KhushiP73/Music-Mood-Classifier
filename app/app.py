@@ -1,7 +1,6 @@
 import sys
 import os
 import streamlit as st
-import pandas as pd
 
 sys.path.append(
     os.path.abspath(
@@ -9,7 +8,12 @@ sys.path.append(
     )
 )
 
-from src.predictor import load_model, predict_mood
+from src.predictor import (
+    load_model,
+    load_data,
+    predict_mood,
+    find_similar_songs
+)
 
 st.set_page_config(
     page_title="Music Mood Classifier",
@@ -20,59 +24,62 @@ st.set_page_config(
 st.title("🎧 Music Mood Classifier")
 st.write(
     "Enter a song's audio characteristics "
-    "to predict its mood."
+    "to predict its mood and find similar songs."
 )
 
+
 model, scaler = load_model()
+df = load_data()
 
 st.subheader("Song Characteristics")
+
 energy = st.slider(
     "Energy",
-    min_value=0.0,
-    max_value=1.0,
-    value=0.5
+    0.0,
+    1.0,
+    0.5
 )
 
 danceability = st.slider(
     "Danceability",
-    min_value=0.0,
-    max_value=1.0,
-    value=0.5
+    0.0,
+    1.0,
+    0.5
 )
 
 tempo = st.slider(
     "Tempo (BPM)",
-    min_value=40.0,
-    max_value=220.0,
-    value=120.0
+    40.0,
+    220.0,
+    120.0
 )
 
 loudness = st.slider(
     "Loudness (dB)",
-    min_value=-60.0,
-    max_value=5.0,
-    value=-10.0
+    -60.0,
+    5.0,
+    -10.0
 )
 
 acousticness = st.slider(
     "Acousticness",
-    min_value=0.0,
-    max_value=1.0,
-    value=0.5
+    0.0,
+    1.0,
+    0.5
 )
 
 instrumentalness = st.slider(
     "Instrumentalness",
-    min_value=0.0,
-    max_value=1.0,
-    value=0.1
+    0.0,
+    1.0,
+    0.1
 )
 
 valence = st.slider(
     "Valence",
-    min_value=0.0,
-    max_value=1.0,
-    value=0.5
+    0.0,
+    1.0,
+    0.5
 )
 
 
@@ -98,6 +105,7 @@ if st.button("Predict Mood"):
         f"Predicted Mood: {prediction}"
     )
 
+
     st.subheader("Mood Probabilities")
 
     probabilities["probability"] = (
@@ -115,3 +123,23 @@ if st.button("Predict Mood"):
         probabilities,
         hide_index=True
     )
+
+    st.subheader("🎵 Similar Songs")
+    similar_songs = find_similar_songs(
+        song_features,
+        df,
+        scaler,
+        n=5
+    )
+
+    for _, song in similar_songs.iterrows():
+        st.write(
+            f"**{song['track_name']}**"
+        )
+
+        st.caption(
+            f"{song['artists']} • "
+            f"Mood: {song['mood']} • "
+            f"Similarity: "
+            f"{song['similarity'] * 100:.1f}%"
+        )
